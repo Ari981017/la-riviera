@@ -1,5 +1,8 @@
 ---
-import { sito } from '../data/sito';
+import { sito, daCompletare } from '../data/sito';
+
+const { spaccio } = sito;
+const orari = spaccio.orari.filter((o) => !daCompletare(o.giorni) && !daCompletare(o.ore));
 
 const anno = new Date().getFullYear();
 ---
@@ -14,9 +17,12 @@ const anno = new Date().getFullYear();
 
       <div class="col">
         <h2>Vieni a trovarci</h2>
-        <p>{sito.indirizzo.via}<br />{sito.indirizzo.comune}</p>
-        <p>{sito.orari.giorni}<br />{sito.orari.ore}</p>
-        <a href={sito.mappa}>Come arrivare</a>
+        <p>Lo spaccio<br />{spaccio.indirizzo.via}<br />{spaccio.indirizzo.comune}</p>
+        {spaccio.aperto && orari.length > 0
+          ? <p>{orari.map((o, i) => <>{i > 0 && <br />}{o.giorni}: {o.ore}</>)}</p>
+          : <p>Apertura in arrivo</p>}
+        <a href="/spaccio">Orari e informazioni</a>
+        <a href={spaccio.mappa} rel="noopener">Come arrivare</a>
       </div>
 
       <div class="col">
@@ -30,6 +36,7 @@ const anno = new Date().getFullYear();
         <a href="/#storia">Storia</a>
         <a href="/prodotti">Prodotti</a>
         <a href="/#galleria">Galleria</a>
+        <a href="/spaccio">Lo spaccio</a>
       </nav>
     </div>
 

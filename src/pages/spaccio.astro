@@ -1,0 +1,184 @@
+---
+/*
+ * Lo spaccio del caseificio: dove, quando, cosa si trova.
+ * I dati sono in src/data/sito.ts (sito.spaccio): finché `aperto` è false la pagina
+ * dice "Apertura in arrivo" e non mostra gli orari.
+ */
+import Layout from '../layouts/Layout.astro';
+import { sito, daCompletare } from '../data/sito';
+
+const { spaccio } = sito;
+const { via, comune } = spaccio.indirizzo;
+const orari = spaccio.orari.filter((o) => !daCompletare(o.giorni) && !daCompletare(o.ore));
+const mostraOrari = spaccio.aperto && orari.length > 0;
+const haTelefono = !daCompletare(sito.telefono);
+const haInstagram = sito.instagram !== '#';
+const query = encodeURIComponent(`${via}, ${comune}`);
+---
+
+<Layout
+  title="Lo spaccio – La Riviera"
+  description={`Lo spaccio de La Riviera a ${comune}: i nostri formaggi freschi e stagionati, direttamente dal caseificio.`}
+>
+  <section class="section intro">
+    <div class="container grid">
+      <div class="testo">
+        <p class="eyebrow">Lo spaccio</p>
+        <h1 class="h-section">Vieni a prenderli <span class="it">dove li facciamo.</span></h1>
+        <p class="lead">
+          Nel nostro spaccio a {comune} trovi i formaggi appena fatti e quelli che hanno
+          riposato in stagionatura, con il consiglio di chi li ha preparati.
+        </p>
+        {!spaccio.aperto && <p class="badge">Apertura in arrivo</p>}
+      </div>
+      <div class="ph foto" style="background:#BFA97E">
+        <span class="ph-label">Foto: lo spaccio</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="info" aria-label="Informazioni utili">
+    <div class="container cards">
+      <div class="card">
+        <h2>Dove</h2>
+        <p>{via}<br />{comune}</p>
+        <a href={spaccio.mappa} class="btn" rel="noopener">Come arrivare</a>
+      </div>
+
+      <div class="card">
+        <h2>Quando</h2>
+        {mostraOrari ? (
+          <dl class="orari">
+            {orari.map((o) => (
+              <div><dt>{o.giorni}</dt><dd>{o.ore}</dd></div>
+            ))}
+          </dl>
+        ) : (
+          <p>
+            Stiamo preparando l'apertura. Gli orari li pubblichiamo qui{' '}
+            {haInstagram && <>e su <a href={sito.instagram} rel="noopener">Instagram</a>{' '}</>}
+            appena sono pronti.
+          </p>
+        )}
+      </div>
+
+      <div class="card">
+        <h2>Contatti</h2>
+        <p>
+          {haTelefono && <><a href={`tel:${sito.telefono.replace(/\s+/g, '')}`}>{sito.telefono}</a><br /></>}
+          <a href={`mailto:${sito.email}`}>{sito.email}</a>
+        </p>
+        <p class="nota">Per forme intere, ordini o confezioni regalo scrivici prima di passare.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section mappa-sez" aria-label="Mappa">
+    <div class="container">
+      <div class="mappa" data-mappa data-src={`https://maps.google.com/maps?q=${query}&z=15&output=embed`}>
+        <div class="mappa-avviso">
+          <p>La mappa è di Google Maps: aprendola, Google riceve alcuni dati tecnici del tuo browser.</p>
+          <div class="mappa-azioni">
+            <button type="button" class="btn" data-carica hidden>Mostra la mappa</button>
+            <a href={spaccio.mappa} class="btn btn-linea" rel="noopener">Apri in Google Maps</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cosa">
+    <div class="container cosa-in">
+      <div>
+        <h2 class="h-section">Cosa trovi.</h2>
+      </div>
+      <div class="cosa-testo">
+        <p class="lead">
+          Tutti i nostri formaggi, dai freschi agli stagionati: quelli disponibili e i prezzi
+          aggiornati sono sempre nella pagina Prodotti.
+        </p>
+        <a href="/prodotti" class="btn">Vedi formaggi e prezzi</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // La mappa di Google si carica solo se chi visita la chiede (niente dati a Google senza un clic)
+  const box = document.querySelector<HTMLElement>('[data-mappa]');
+  const btn = box?.querySelector<HTMLButtonElement>('[data-carica]');
+  if (box && btn) {
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = box.dataset.src!;
+      f.title = 'Mappa dello spaccio';
+      f.loading = 'lazy';
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      box.replaceChildren(f);
+    });
+  }
+</script>
+
+<style>
+  .intro { padding-bottom: 72px; }
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+  .testo { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+  .eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--cotto); }
+  .badge {
+    background: var(--paglia);
+    color: var(--verde-scuro);
+    font-weight: 600;
+    font-size: 15px;
+    padding: 8px 16px;
+    border-radius: 999px;
+  }
+  .foto { aspect-ratio: 4 / 5; border-radius: var(--radius); }
+
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .card {
+    background: var(--bianco);
+    border: 1px solid var(--bordo);
+    border-radius: 18px;
+    padding: 28px 28px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .card h2 { font-size: 34px; }
+  .card .btn { margin-top: auto; }
+  .nota { font-size: 15px; color: var(--testo-2); }
+  .orari { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .orari div { display: flex; flex-direction: column; }
+  .orari dt { font-weight: 600; }
+  .orari dd { margin: 0; color: var(--testo-2); }
+
+  .mappa-sez { padding-top: 72px; padding-bottom: 0; }
+  .mappa {
+    aspect-ratio: 16 / 6;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--calce-scuro);
+    border: 1px solid var(--bordo);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mappa :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
+  .mappa-avviso { max-width: 480px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 18px; align-items: center; color: var(--testo-2); font-size: 16px; }
+  .mappa-azioni { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .btn-linea { background: transparent; color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde); }
+  .btn-linea:hover { background: var(--verde); color: var(--calce); }
+
+  .cosa-in { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 56px; align-items: end; }
+  .cosa-testo { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; gap: 40px; }
+    .foto { aspect-ratio: 4 / 3; }
+    .cards { grid-template-columns: 1fr; }
+    .cosa-in { grid-template-columns: 1fr; }
+    .mappa { aspect-ratio: 4 / 3; }
+  }
+</style>

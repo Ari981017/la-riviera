@@ -1,0 +1,21 @@
+---
+/* Fascia in home che porta alla pagina dello spaccio */
+import { sito } from '../data/sito';
+---
+
+<section class="spaccio" aria-label="Lo spaccio">
+  <div class="container inner">
+    <div>
+      <p class="eyebrow">Lo spaccio{!sito.spaccio.aperto && ' · apertura in arrivo'}</p>
+      <h2>Vieni a trovarci a {sito.spaccio.indirizzo.comune}.</h2>
+    </div>
+    <a href="/spaccio" class="btn btn-chiaro">Orari e indicazioni</a>
+  </div>
+</section>
+
+<style>
+  .spaccio { background: var(--verde); color: var(--calce); }
+  .inner { padding-top: 64px; padding-bottom: 64px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; }
+  .eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--paglia); margin-bottom: 12px; }
+  h2 { font-size: clamp(34px, 4.4vw, 56px); }
+</style>
