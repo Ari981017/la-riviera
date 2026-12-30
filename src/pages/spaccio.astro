@@ -13,7 +13,6 @@ const orari = spaccio.orari.filter((o) => !daCompletare(o.giorni) && !daCompleta
 const mostraOrari = spaccio.aperto && orari.length > 0;
 const haTelefono = !daCompletare(sito.telefono);
 const haInstagram = sito.instagram !== '#';
-const query = encodeURIComponent(`${via}, ${comune}`);
 ---
 
 <Layout
@@ -73,19 +72,6 @@ const query = encodeURIComponent(`${via}, ${comune}`);
     </div>
   </section>
 
-  <section class="section mappa-sez" aria-label="Mappa">
-    <div class="container">
-      <div class="mappa" data-mappa data-src={`https://maps.google.com/maps?q=${query}&z=15&output=embed`}>
-        <div class="mappa-avviso">
-          <p>La mappa è di Google Maps: aprendola, Google riceve alcuni dati tecnici del tuo browser.</p>
-          <div class="mappa-azioni">
-            <button type="button" class="btn" data-carica hidden>Mostra la mappa</button>
-            <a href={spaccio.mappa} class="btn btn-linea" rel="noopener">Apri in Google Maps</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <section class="section cosa">
     <div class="container cosa-in">
@@ -103,22 +89,6 @@ const query = encodeURIComponent(`${via}, ${comune}`);
   </section>
 </Layout>
 
-<script>
-  // La mappa di Google si carica solo se chi visita la chiede (niente dati a Google senza un clic)
-  const box = document.querySelector<HTMLElement>('[data-mappa]');
-  const btn = box?.querySelector<HTMLButtonElement>('[data-carica]');
-  if (box && btn) {
-    btn.hidden = false;
-    btn.addEventListener('click', () => {
-      const f = document.createElement('iframe');
-      f.src = box.dataset.src!;
-      f.title = 'Mappa dello spaccio';
-      f.loading = 'lazy';
-      f.referrerPolicy = 'no-referrer-when-downgrade';
-      box.replaceChildren(f);
-    });
-  }
-</script>
 
 <style>
   .intro { padding-bottom: 72px; }
@@ -154,22 +124,6 @@ const query = encodeURIComponent(`${via}, ${comune}`);
   .orari dt { font-weight: 600; }
   .orari dd { margin: 0; color: var(--testo-2); }
 
-  .mappa-sez { padding-top: 72px; padding-bottom: 0; }
-  .mappa {
-    aspect-ratio: 16 / 6;
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: var(--calce-scuro);
-    border: 1px solid var(--bordo);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .mappa :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
-  .mappa-avviso { max-width: 480px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 18px; align-items: center; color: var(--testo-2); font-size: 16px; }
-  .mappa-azioni { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .btn-linea { background: transparent; color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde); }
-  .btn-linea:hover { background: var(--verde); color: var(--calce); }
 
   .cosa-in { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 56px; align-items: end; }
   .cosa-testo { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
@@ -179,6 +133,5 @@ const query = encodeURIComponent(`${via}, ${comune}`);
     .foto { aspect-ratio: 4 / 3; }
     .cards { grid-template-columns: 1fr; }
     .cosa-in { grid-template-columns: 1fr; }
-    .mappa { aspect-ratio: 4 / 3; }
   }
 </style>
