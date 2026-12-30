@@ -4,7 +4,7 @@ import { sito } from '../data/sito';
 const anno = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
+<footer class="site-footer" id="contatti">
   <div class="container">
     <div class="top">
       <div class="brand-col">
@@ -13,23 +13,22 @@ const anno = new Date().getFullYear();
       </div>
 
       <div class="col">
-        <h2>Dove trovarci</h2>
-        <p>I nostri formaggi sono in vendita nei negozi della zona.</p>
-        <a href="/dove-trovarci">Vedi i negozi</a>
+        <h2>Vieni a trovarci</h2>
+        <p>{sito.indirizzo.via}<br />{sito.indirizzo.comune}</p>
+        <p>{sito.orari.giorni}<br />{sito.orari.ore}</p>
+        <a href={sito.mappa}>Come arrivare</a>
       </div>
 
       <div class="col">
         <h2>Contatti</h2>
         <p>{sito.telefono}<br />{sito.email}</p>
         <a href={sito.instagram}>Instagram</a>
-        <a href="/dove-trovarci#rivenditori">Hai un negozio? Scrivici</a>
       </div>
 
       <nav class="col" aria-label="Pagine">
         <h2>Il sito</h2>
         <a href="/#storia">Storia</a>
         <a href="/prodotti">Prodotti</a>
-        <a href="/dove-trovarci">Dove trovarci</a>
         <a href="/#galleria">Galleria</a>
       </nav>
     </div>
@@ -51,6 +50,8 @@ const anno = new Date().getFullYear();
     background: var(--inchiostro);
     color: #D8CFBC;
     font-size: 16px;
+    /* "Vieni a trovarci" nell'header porta qui: non finire sotto l'header fisso */
+    scroll-margin-top: var(--header-h);
   }
   .top {
     padding: 88px 0 56px;
